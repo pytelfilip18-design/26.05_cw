@@ -1,0 +1,106 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Document</title>
+        <style>
+            body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+            }
+            @property --angle {
+                syntax: "<angle>";
+                initial-value: 0deg;
+                inherits: false;
+            }
+            .card {
+                width: 800px;
+                height: 600px;
+                background: linear-gradient(var(--angle),blue, white, yellow);
+                font-size: x-large;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-direction: column;
+                border-radius: 20px;
+                animation: obrot 10s infinite linear;
+                
+            }
+            .row {
+                display: flex;
+                gap:45px;
+                align-items: center;
+                justify-content: center;
+            }
+            button {
+                color:blue;
+                border:1px solid blue;
+                background-color:  white;
+                padding:12px;
+                border-radius: 12px;
+                font-size: x-large;
+
+            }
+            input {
+                font-size: x-large;
+                height: 30px;
+            }
+            .dane {
+                width: 350px;
+                height: 360px;
+            }
+            @keyframes obrot {
+                from {
+                    --angle: 0deg;
+                }
+                to {
+                    --angle: 360deg;
+                }
+            }
+            
+        </style>
+    </head>
+    <body>
+        <div class="card">
+        <h2>Sprawdź pogodę</h2>
+       <div class="row"> 
+       <label for="miasto">podaj miasto</label> 
+       <input type="text" id="miasto"> 
+       <button>Sprawdź</button>
+       </div>       
+       <div class="dane"></div>
+        </div>
+        <script>
+            const card = document.querySelector('.dane')
+            const div = document.querySelector('.dane')
+            const btn = document.querySelector('button')
+            async function get() {
+
+                    const API_KEY = "TUTAJ_WPISZ_SÓJ_KLUCZ_API";
+                    const city = document.querySelector('input').value.trim()
+                    const url =  `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric&lang=pl`;
+                    try {
+                    const dane = await fetch(url)
+                    const dane2 = await dane.json()
+                    if(dane2.cod == 200) {
+                        div.innerHTML = `<p> Miasto: ${dane2.name} </p>
+                         <p> Obecna temperatura: ${dane2.main.temp} </p>
+                         <p> Temperatura odczuwalna: ${dane2.main.feels_like} </p>
+                         <p> Możliwa najwyższa: ${dane2.main.temp_max} </p> 
+                         <p> Możliwa najniższa: ${dane2.main.temp_min}</p> 
+                         <p> Opis pogody: ${dane2.weather[0].description}</p>`
+                    }else {
+                        div.innerHTML = `<p> podano nieprawidłowe miasto </p>`
+                    }
+                    
+                    } catch (error) {
+                        console.log(error)
+                    }
+            }
+            btn.addEventListener('click', get)
+        </script>
+    </body>
+    </html>
